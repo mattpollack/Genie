@@ -428,7 +428,7 @@ mod tests {
         std::thread::spawn(move || smol::block_on(run));
         for (question, wanted) in [
             ("What's taking up the most space in /Applications?", true),
-            ("How has commit activity in ~/dotfiles changed over its history?", true),
+            (concat!("How has commit activity in ", env!("CARGO_MANIFEST_DIR"), " changed over its history?"), true),
             ("What version of macOS is this?", false),
         ] {
             claude.prompt(question.into());

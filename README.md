@@ -4,6 +4,11 @@ A launcher whose interface is written while you use it. One text input talks to 
 Claude Code session; Claude answers, or writes a Lua extension that appears as soon as it is
 saved. Rust and gpui underneath. (The name is a placeholder.)
 
+It needs macOS, [Rust](https://rustup.rs), Xcode's command line tools, and
+[Claude Code](https://claude.com/claude-code), installed and signed in, for the AI part. macOS gives
+cmd-space to Spotlight: free it in System Settings > Keyboard > Keyboard Shortcuts > Spotlight, or set
+`GENIE_HOTKEY` to other keys.
+
 ```bash
 cargo run --release                    # cmd-space shows and hides it
 cargo run --release -- check file.lua  # test an extension without the window
@@ -152,3 +157,7 @@ up by it either. Removing an extension leaves its data; delete the files to star
 `GENIE_AUTO` (`0` stops Claude running commands),
 `GENIE_CLAUDE` (path to the binary), `GENIE_HOME` (move all files), `GENIE_PIN` (stay visible
 when focus is lost).
+
+## License
+
+GPL-3.0; see `LICENSE`.

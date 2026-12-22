@@ -1,4 +1,4 @@
-//! Kanagawa (wave) palette, matching the rest of the dotfiles.
+//! Colors: the Kanagawa (wave) palette.
 
 use gpui::{Rems, Rgba, rems, rgb};
 

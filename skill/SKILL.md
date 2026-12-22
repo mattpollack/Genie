@@ -298,7 +298,7 @@ handler, then place it in the view like any element:
 
 ```lua
 on_open = function(state)                     -- starting one that is running does nothing
-  genie.terminal.start("shell", nil, { cwd = genie.home .. "/dotfiles" })  -- nil: their login shell
+  genie.terminal.start("shell", nil, { cwd = genie.home .. "/projects" })  -- nil: their login shell
   genie.terminal.start("log", { "tail", "-f", "/tmp/app.log" })
 end,
 view = function(state)
