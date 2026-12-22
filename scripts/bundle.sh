@@ -13,6 +13,7 @@ app=$target/Genie.app
 rm -rf "$app" "$target/Genie.zip"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$target/release/genie" "$app/Contents/MacOS/genie"
+cp assets/Genie.icns "$app/Contents/Resources/Genie.icns"
 cp LICENSE "$app/Contents/Resources/LICENSE"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -22,6 +23,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>io.github.mattpollack.genie</string>
   <key>CFBundleName</key><string>Genie</string>
   <key>CFBundleExecutable</key><string>genie</string>
+  <key>CFBundleIconFile</key><string>Genie</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
