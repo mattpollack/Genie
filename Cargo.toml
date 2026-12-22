@@ -2,6 +2,9 @@
 name = "genie"
 version = "0.1.0"
 edition = "2024"
+description = "A macOS launcher whose interface is written while you use it"
+license = "GPL-3.0-only"
+repository = "https://github.com/mattpollack/Genie"
 
 [dependencies]
 alacritty_terminal = "0.26"
