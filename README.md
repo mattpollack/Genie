@@ -5,12 +5,13 @@ Claude Code session; Claude answers, or writes a Lua extension that appears as s
 saved. Rust and gpui underneath.
 
 It needs macOS, [Rust](https://rustup.rs), Xcode's command line tools, and
-[Claude Code](https://claude.com/claude-code), installed and signed in, for the AI part. macOS gives
-cmd-space to Spotlight: free it in System Settings > Keyboard > Keyboard Shortcuts > Spotlight, or set
-`GENIE_HOTKEY` to other keys.
+[Claude Code](https://claude.com/claude-code), installed and signed in, for the AI part. While
+Spotlight has cmd-space, as it does on a new Mac, option-space shows genie instead. To give genie
+cmd-space, turn Spotlight's off in System Settings > Keyboard > Keyboard Shortcuts, or choose other
+keys: see "Files and settings".
 
 ```bash
-cargo run --release                    # cmd-space shows and hides it
+cargo run --release                    # cmd-space or option-space shows and hides it
 cargo run --release -- check file.lua  # test an extension without the window
 ```
 
@@ -26,6 +27,12 @@ cargo run --release -- check file.lua  # test an extension without the window
 | cmd-shift-l | Ignore the window layouts that extensions and drawings ask for, or allow them again |
 | cmd-k | Everything that can be done with the selected item, or with text selected in another app |
 | cmd-. / cmd-n / cmd-q | Stop Claude / new conversation / quit |
+
+## As an app
+
+`scripts/bundle.sh` builds `target/Genie.app`. Move it to Applications and open it. To start it
+when you log in, add it in System Settings > General > Login Items. Unless it is built with a
+`SIGN_IDENTITY` and notarized, macOS blocks it on Macs that download it.
 
 ## Modes
 
@@ -121,6 +128,7 @@ each one on or off.
 - `shell.rs`: `!` commands.
 - `system.rs`, `panel.rs`, `icons.rs`: the macOS parts. `control.rs`: the `genie ctl` socket.
 - `claude.rs`: one `claude` process with streaming input, resumed across restarts.
+- `launch.rs`: what an app opened from Finder has to find out for itself: PATH, and which keys are free.
 - `skill/SKILL.md`: the extension API, as taught to Claude. Update it whenever the API changes.
 
 ## What is trusted
@@ -160,7 +168,9 @@ needs Accessibility permission, which genie never asks for.
 Extensions live in `~/.config/genie/extensions`; the session and approvals in
 `~/.local/state/genie`. What extensions store is in `data` there: `NAME.db` (SQLite) and
 `NAME.json` (`persist`). That is outside this repository, so it is never committed, and not backed
-up by it either. Removing an extension leaves its data; delete the files to start afresh. Environment: `GENIE_HOTKEY` (default `cmd+space`), `GENIE_MODEL`,
+up by it either. Removing an extension leaves its data; delete the files to start afresh. The keys that show and hide
+genie can be written in `~/.config/genie/hotkey`, such as `ctrl+alt+space`.
+Environment: `GENIE_HOTKEY` (the same, and wins), `GENIE_MODEL`,
 `GENIE_AUTO` (`0` stops Claude running commands),
 `GENIE_CLAUDE` (path to the binary), `GENIE_HOME` (move all files), `GENIE_PIN` (stay visible
 when focus is lost).

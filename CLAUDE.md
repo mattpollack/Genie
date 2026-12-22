@@ -13,6 +13,7 @@ If `cargo` is not on PATH, first run
 cargo test --locked                                # everything except the live tests
 cargo test --locked name_of_test                   # one test
 cargo build --release --locked
+scripts/bundle.sh                                  # target/Genie.app
 cargo run --locked -- check extensions/search.lua  # load and draw an extension, no window
 ```
 
@@ -21,7 +22,7 @@ cargo run --locked -- check extensions/search.lua  # load and draw an extension,
   own and pass without testing your changes. Check that a new test's name is in the output.
 - `live` and `live_drawing` in `src/claude.rs` are ignored by default: they run a real Claude, which
   costs money, and `live_drawing` lets it run commands. Do not run them unasked.
-- Running the app claims cmd-space and uses `~/.config/genie` and `~/.local/state/genie`. To try
+- Running the app claims a global shortcut and uses `~/.config/genie` and `~/.local/state/genie`. To try
   something, set `GENIE_HOME` to an empty directory and `GENIE_HOTKEY` to another key.
 
 ## Where things are

@@ -96,6 +96,38 @@ pub fn reduce_motion() -> bool {
     }
 }
 
+/// Whether cmd-space still opens Spotlight, as it does until someone changes it.
+pub fn spotlight_has_cmd_space() -> bool {
+    let key = NSString::from_str;
+    // SAFETY: documented NSUserDefaults and key-value accessors. Shortcut 64 is
+    // Spotlight's, listed only once changed: `enabled`, and in its parameters
+    // the character, the key (49 is space) and the modifiers (1 << 20 is cmd).
+    unsafe {
+        let defaults: Retained<AnyObject> = msg_send![class!(NSUserDefaults), standardUserDefaults];
+        let domain: Option<Retained<AnyObject>> =
+            msg_send![&defaults, persistentDomainForName: &*key("com.apple.symbolichotkeys")];
+        let Some(domain) = domain else { return true };
+        let entry: Option<Retained<AnyObject>> =
+            msg_send![&domain, valueForKeyPath: &*key("AppleSymbolicHotKeys.64")];
+        let Some(entry) = entry else { return true };
+        let enabled: Option<Retained<AnyObject>> = msg_send![&entry, valueForKey: &*key("enabled")];
+        if let Some(enabled) = enabled {
+            let enabled: bool = msg_send![&enabled, boolValue];
+            if !enabled {
+                return false;
+            }
+        }
+        let keys: Option<Retained<AnyObject>> = msg_send![&entry, valueForKeyPath: &*key("value.parameters")];
+        let Some(keys) = keys else { return true };
+        let count: usize = msg_send![&keys, count];
+        let number = |i: usize| -> isize {
+            let n: Retained<AnyObject> = msg_send![&keys, objectAtIndex: i];
+            msg_send![&n, integerValue]
+        };
+        count < 3 || (number(1) == 49 && number(2) == 1 << 20)
+    }
+}
+
 fn open_with(args: &[&str]) {
     if cfg!(test) {
         return;

@@ -7,6 +7,7 @@ mod figure;
 mod host;
 mod icons;
 mod input;
+mod launch;
 mod layout;
 mod markdown;
 mod motion;
@@ -46,13 +47,12 @@ fn check(files: &[String]) -> i32 {
     failed as i32
 }
 
-fn register_hotkey() -> Result<GlobalHotKeyManager, String> {
-    let spec = std::env::var("GENIE_HOTKEY").unwrap_or_else(|_| "cmd+space".into());
-    let hotkey: HotKey = spec.parse().map_err(|e| format!("GENIE_HOTKEY {spec:?}: {e}"))?;
+fn register_hotkey(spec: &str) -> Result<GlobalHotKeyManager, String> {
+    let hotkey: HotKey = spec.parse().map_err(|e| format!("The shortcut {spec:?} does not work: {e}"))?;
     let manager = GlobalHotKeyManager::new().map_err(|e| e.to_string())?;
     manager
         .register(hotkey)
-        .map_err(|e| format!("Could not claim {spec} ({e}). Set GENIE_HOTKEY to another."))?;
+        .map_err(|e| format!("Could not claim {spec} ({e}). Write other keys in {}.", paths::hotkey().display()))?;
     Ok(manager)
 }
 
@@ -67,18 +67,23 @@ fn main() {
         }
         None => {}
     }
+    launch::adopt_environment();
     if let Err(error) = paths::prepare() {
         eprintln!("genie: could not set up its directories: {error}");
         std::process::exit(1);
     }
 
-    Application::new().run(|cx: &mut App| {
+    let app = Application::new();
+    // Opened again from Finder or the Dock while it is running.
+    app.on_reopen(|cx| cx.spawn(async |_| panel::show()).detach());
+    app.run(|cx: &mut App| {
         input::bind_keys(cx);
         app::bind_keys(cx);
         cx.on_action(|_: &app::Quit, cx| cx.quit());
 
-        let (manager, notice) = match register_hotkey() {
-            Ok(manager) => (Some(manager), None),
+        let (keys, about) = launch::hotkey();
+        let (manager, notice) = match register_hotkey(&keys) {
+            Ok(manager) => (Some(manager), about),
             Err(error) => (None, Some(error)),
         };
         // Placed as if full height, so that growing keeps it on screen.

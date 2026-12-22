@@ -27,6 +27,11 @@ pub fn extensions() -> PathBuf {
     base(".config/genie", "config").join("extensions")
 }
 
+/// The keys that show and hide genie, if the person chose any.
+pub fn hotkey() -> PathBuf {
+    base(".config/genie", "config").join("hotkey")
+}
+
 /// Session id, command approvals and the unpacked skill. Deliberately outside
 /// Claude's working directory, so it cannot approve its own commands.
 pub fn state() -> PathBuf {
