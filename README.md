@@ -2,7 +2,7 @@
 
 A launcher whose interface is written while you use it. One text input talks to a long-running
 Claude Code session; Claude answers, or writes a Lua extension that appears as soon as it is
-saved. Rust and gpui underneath. (The name is a placeholder.)
+saved. Rust and gpui underneath.
 
 It needs macOS, [Rust](https://rustup.rs), Xcode's command line tools, and
 [Claude Code](https://claude.com/claude-code), installed and signed in, for the AI part. macOS gives
