@@ -50,6 +50,12 @@ Extensions build on each other through *items*. Each has a kind, such as `file` 
 
 `skill/SKILL.md` is the full reference.
 
+`examples` has some to start from. Copy one to `~/.config/genie/extensions` and it appears at once:
+
+- `notes.lua`: quick notes in a database, found from search.
+- `timer.lua`: `/timer 10 tea` counts down in the menu bar.
+- `pull-requests.lua`: your open pull requests, through GitHub's `gh` command, which has to be signed in.
+
 ## Drawn answers
 
 Ask for information and Claude can answer with a chart, table, timeline or list inside its reply.

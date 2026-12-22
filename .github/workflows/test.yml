@@ -22,4 +22,4 @@ jobs:
             target
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo test --locked
-      - run: cargo run --locked -- check extensions/search.lua
+      - run: cargo run --locked -- check extensions/search.lua examples/*.lua

@@ -1177,6 +1177,68 @@ mod tests {
     }
 
     #[test]
+    fn example_notes_are_saved_found_and_deleted() {
+        let e = load(include_str!("../examples/notes.lua")).unwrap();
+        let tool = |arg| e.run_command(0, arg, Origin::Tool(1)).unwrap();
+        tool(Some("  buy milk "));
+        assert!(matches!(&e.take_effects()[..], [Effect::Reply(1, _)]));
+        tool(None);
+        assert!(matches!(&e.take_effects()[..], [Effect::OpenExtension(_), Effect::Reply(1, _)]));
+        assert!(matches!(e.submit("call Ann", None).unwrap(), Submit::Handled));
+        let titles = || e.found("").unwrap().iter().map(|i| i.title.clone()).collect::<Vec<_>>();
+        assert_eq!(titles(), ["call Ann", "buy milk"], "newest first");
+
+        let view = e.view().unwrap();
+        let first = &view.list().unwrap().0[0];
+        assert!(!e.key_applies(0, None).unwrap());
+        e.run_key(0, Some(first)).unwrap();
+        assert_eq!(titles(), ["buy milk"]);
+    }
+
+    #[test]
+    fn example_timer_counts_down_and_notifies_once() {
+        let source = include_str!("../examples/timer.lua");
+        let e = load(source).unwrap();
+        let shown = |e: &Extension| e.widget_view().unwrap().unwrap().plain_text();
+        assert_eq!(shown(&e), "", "takes no room when idle");
+        e.run_command(0, Some("soon"), Origin::Tool(1)).unwrap();
+        assert_eq!(e.state().unwrap()["ends"], 0);
+        e.run_command(0, Some("10 green tea"), Origin::Tool(1)).unwrap();
+        assert!(matches!(&e.take_effects()[..], [Effect::Reply(..), Effect::Reply(..)]));
+        assert_eq!(e.saved().unwrap()["label"], "green tea");
+        assert!(shown(&e).contains("10:00") || shown(&e).contains("9:5"), "{}", shown(&e));
+
+        let over = Extension::load("t", source, Some(json!({ "ends": 1, "label": "green tea" }))).unwrap();
+        over.refresh_widget().unwrap();
+        over.refresh_widget().unwrap();
+        assert!(matches!(&over.take_effects()[..], [Effect::Notify(t)] if t == "Time is up: green tea"));
+        assert_eq!(shown(&over), "");
+    }
+
+    #[test]
+    fn example_pull_requests_are_listed_and_filtered() {
+        let e = load(include_str!("../examples/pull-requests.lua")).unwrap();
+        let answer = |ok, out: &str, problem: &str| {
+            e.opened().unwrap();
+            let effects = e.take_effects();
+            let [Effect::Run(run)] = &effects[..] else { panic!("it runs one command") };
+            assert_eq!(run.argv[0], "gh");
+            e.command_done(run.callback.as_ref().unwrap(), Origin::User, ok, out, problem).unwrap();
+        };
+        answer(false, "", "not signed in");
+        assert_eq!(e.view().unwrap().plain_text(), "not signed in");
+        answer(true, r#"[{"number":12,"title":"Fix login","url":"https://github.com/a/b/pull/12",
+            "repository":{"name":"b","nameWithOwner":"a/b"}}]"#, "");
+        let listed = || e.view().unwrap().list().map_or(0, |(items, _)| items.len());
+        assert_eq!(e.found("").unwrap()[0].subtitle, "a/b #12");
+        assert_eq!(listed(), 1);
+        e.changed("LOGIN").unwrap();
+        assert_eq!(listed(), 1);
+        e.changed("other").unwrap();
+        assert_eq!(listed(), 0);
+    }
+
+    #[test]
     fn search_calculates_ranks_and_falls_back() {
         let item = |kind: &str, id: &str, title: &str| Item {
             kind: kind.into(),

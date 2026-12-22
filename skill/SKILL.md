@@ -148,7 +148,8 @@ if they leave it out or use the key, so handle that. `key` is under
 Shortcuts. `tool` describes a command or action for you, and lets you call it with
 `genie ctl run ext/start ENG-12`; for an action, pass an item from `genie ctl query` as JSON.
 Returned text is the reply, which a person
-sees as a notification. Or call `genie.reply(text)` later from a `genie.run` callback. Only
+sees as a notification. Or call `genie.reply(text)` later from a `genie.run` callback. A tool must
+do one or the other every time, also when it fails: without a reply you wait for two minutes. Only
 add `tool` to things that are safe for you to run unasked: prefer reading over changing, and say
 in the description what it changes.
 
