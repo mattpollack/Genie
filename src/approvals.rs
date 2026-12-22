@@ -10,6 +10,10 @@ use crate::paths;
 /// What the search mode we ship may run, as long as it is unmodified.
 const BUNDLED: &[&str] = &["/usr/bin/mdfind", "/usr/bin/open"];
 
+fn file() -> std::path::PathBuf {
+    paths::state().join("approvals.json")
+}
+
 #[derive(Default, Serialize, Deserialize)]
 struct Entry {
     source: String,
@@ -20,11 +24,25 @@ struct Entry {
 pub struct Approvals(BTreeMap<String, Entry>);
 
 impl Approvals {
-    pub fn load() -> Self {
-        std::fs::read(paths::state().join("approvals.json"))
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
-            .unwrap_or_default()
+    /// What was approved, and what to tell the person if that was lost.
+    pub fn load() -> (Self, Option<String>) {
+        let file = file();
+        let error = match std::fs::read(&file) {
+            Ok(json) => match serde_json::from_slice(&json) {
+                Ok(approvals) => return (approvals, None),
+                Err(error) => error.to_string(),
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Default::default(),
+            Err(error) => error.to_string(),
+        };
+        // The next approval replaces the file, so keep what was in it.
+        let aside = file.with_extension("unreadable");
+        let kept = match std::fs::rename(&file, &aside) {
+            Ok(()) => format!(" The old file is now {}.", aside.display()),
+            Err(_) => String::new(),
+        };
+        let lost = format!("Could not read your saved approvals, so extensions will ask again ({error}).{kept}");
+        (Self::default(), Some(lost))
     }
 
     pub fn allows(&self, extension: &str, source: &str, program: &str) -> bool {
@@ -43,13 +61,36 @@ impl Approvals {
     }
 
     pub fn save(&self) -> std::io::Result<()> {
-        std::fs::write(paths::state().join("approvals.json"), serde_json::to_vec_pretty(self)?)
+        paths::replace(&file(), &serde_json::to_vec_pretty(self)?)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unreadable_approvals_are_reported_and_kept() {
+        let home = std::env::temp_dir().join(format!("genie-approvals-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        paths::TEST_HOME.set(Some(home.clone()));
+        std::fs::create_dir_all(paths::state()).unwrap();
+        assert!(Approvals::load().1.is_none(), "a first launch is not a problem");
+
+        let mut a = Approvals::default();
+        a.allow("prs", "v1", "gh");
+        a.save().unwrap();
+        let (saved, problem) = Approvals::load();
+        assert!(saved.allows("prs", "v1", "gh") && problem.is_none());
+
+        std::fs::write(file(), "{ half").unwrap();
+        let (lost, problem) = Approvals::load();
+        assert!(!lost.allows("prs", "v1", "gh"), "nothing is allowed on a guess");
+        assert!(problem.is_some());
+        a.save().unwrap();
+        assert_eq!(std::fs::read_to_string(file().with_extension("unreadable")).unwrap(), "{ half");
+        std::fs::remove_dir_all(home).unwrap();
+    }
 
     #[test]
     fn editing_an_extension_revokes_its_approvals() {

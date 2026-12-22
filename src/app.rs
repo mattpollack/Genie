@@ -293,6 +293,11 @@ impl Genie {
         })
         .detach();
 
+        let (approvals, lost) = Approvals::load();
+        let notice = match (notice, lost) {
+            (Some(notice), Some(lost)) => Some(notice + "\n" + &lost),
+            (notice, lost) => notice.or(lost),
+        };
         let mut this = Genie {
             input,
             text: String::new(),
@@ -335,7 +340,7 @@ impl Genie {
             changed_outside: BTreeSet::new(),
             // Tests that are about movement turn it on.
             still: cfg!(test) || system::reduce_motion(),
-            approvals: Approvals::load(),
+            approvals,
             pending: VecDeque::new(),
             running: HashMap::new(),
             notice,

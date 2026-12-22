@@ -817,10 +817,7 @@ impl Genie {
             }
             let file = saved_file(name);
             std::fs::create_dir_all(file.parent().unwrap())?;
-            // Replace in one step, so quitting midway cannot leave half.
-            let partial = file.with_extension("partial");
-            std::fs::write(&partial, json)?;
-            std::fs::rename(partial, file)
+            crate::paths::replace(&file, &json)
         };
         if let Err(error) = write() {
             self.fault = Some(format!("{name}.lua: could not save its state: {error}"));

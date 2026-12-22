@@ -26,7 +26,8 @@ cargo run --release -- check file.lua  # test an extension without the window
 
 It opens in Search: apps, extensions, files (through Spotlight's index), sums, then the web or
 Claude. Search is itself an extension, `search.lua`, so it can be edited like any other; delete
-it and the original returns at the next launch. Any extension with `mode = true` joins the
+it and the original returns at the next launch. An unedited copy is updated along with genie; an
+edited one is left alone. Any extension with `mode = true` joins the
 toggle. AI is built in and always there. With nothing to show, the window shrinks to the input.
 
 ## Extensions as a platform
