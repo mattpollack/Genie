@@ -30,7 +30,13 @@ cargo run --release -- check file.lua  # test an extension without the window
 
 ## As an app
 
-`scripts/bundle.sh` builds `target/Genie.app`. Move it to Applications and open it. To start it
+```bash
+curl -fsSL https://raw.githubusercontent.com/mattpollack/Genie/main/scripts/install.sh | sh
+```
+
+installs the newest Genie in Applications, or updates it. Unless GitHub has a ready-made app for your
+Mac it is built there, which needs what is listed above. From a copy of this repository,
+`scripts/bundle.sh` builds `target/Genie.app`, to move to Applications yourself. To start it
 when you log in, add it in System Settings > General > Login Items. Unless it is built with a
 `SIGN_IDENTITY` and notarized, macOS blocks it on Macs that download it.
 

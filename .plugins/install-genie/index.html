@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Install Genie</title>
+<link rel="stylesheet" href="_sdk.css">
+<script src="_sdk.js"></script>
+<style>
+  body { line-height: 1.5; }
+  main { max-width: 640px; }
+  textarea { width: 100%; box-sizing: border-box; resize: none; font-family: var(--mono); overflow-wrap: anywhere; }
+  .toolbar { margin: 8px 0 16px; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Install or update Genie</h1>
+  <p>Paste this into the terminal of the Mac you want Genie on. Run it again whenever you want the newest version.</p>
+  <textarea id="install" rows="3" readonly spellcheck="false" aria-label="Install command">curl -fsSL https://raw.githubusercontent.com/mattpollack/Genie/main/scripts/install.sh | sh</textarea>
+  <div class="toolbar">
+    <button class="btn-primary" data-copy="install">Copy command</button>
+    <span id="install-status" class="muted" role="status"></span>
+  </div>
+  <ul>
+    <li>It puts Genie.app in Applications and opens it. Quit Genie first when updating.</li>
+    <li>If GitHub has no ready-made app for your Mac, it builds one there. That needs
+      Rust (rustup.rs) and Apple's command line tools, and takes several minutes.</li>
+    <li>Option-space shows and hides Genie while Spotlight has cmd-space.</li>
+    <li>The AI part needs Claude Code on that Mac, signed in.</li>
+  </ul>
+  <h2>Try it without Claude running commands</h2>
+  <p>Quit Genie, then open it with this. Its Claude can then only write extensions.</p>
+  <textarea id="careful" rows="1" readonly spellcheck="false" aria-label="Command to open Genie carefully">open --env GENIE_AUTO=0 -a Genie</textarea>
+  <div class="toolbar">
+    <button data-copy="careful">Copy command</button>
+    <span id="careful-status" class="muted" role="status"></span>
+  </div>
+</main>
+<script>
+  function copy(id) {
+    var field = document.getElementById(id);
+    var status = document.getElementById(id + '-status');
+    function copied() { status.textContent = 'Copied. Paste it into your terminal.'; }
+    // The frame may not be allowed to use the clipboard; then the text is
+    // left selected, so that cmd-c is all it takes.
+    function byHand() {
+      field.focus();
+      field.select();
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (err) { done = false; }
+      if (done) copied(); else status.textContent = 'Selected. Press cmd-c to copy it.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(field.value).then(copied, byHand);
+    } else {
+      byHand();
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-copy]'), function (button) {
+    button.addEventListener('click', function () { copy(button.getAttribute('data-copy')); });
+  });
+  studio.ready().catch(function (err) {
+    document.getElementById('install-status').textContent = err.message;
+  });
+</script>
+</body>
+</html>

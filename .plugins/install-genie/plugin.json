@@ -1,0 +1,8 @@
+{
+  "id": "install-genie",
+  "name": "Install Genie",
+  "description": "The command that installs or updates Genie on your own Mac, ready to copy into its terminal.",
+  "entry": "index.html",
+  "permissions": [],
+  "icon": "play"
+}
