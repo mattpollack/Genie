@@ -24,8 +24,10 @@
   </div>
   <ul>
     <li>It puts Genie.app in Applications and opens it. Quit Genie first when updating.</li>
-    <li>If GitHub has no ready-made app for your Mac, it builds one there. That needs
-      Rust (rustup.rs) and Apple's command line tools, and takes several minutes.</li>
+    <li>It builds Genie on your Mac. That needs Rust (from rustup.rs) and Apple's command
+      line tools (<code>xcode-select --install</code>).</li>
+    <li>The first time takes several minutes. Updates are quicker, because it keeps its build
+      files in ~/Library/Caches/genie-build. They take about 1.5 GB; you can delete that folder at any time.</li>
     <li>Option-space shows and hides Genie while Spotlight has cmd-space.</li>
     <li>The AI part needs Claude Code on that Mac, signed in.</li>
   </ul>
