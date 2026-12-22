@@ -17,6 +17,8 @@ cargo run --locked -- check extensions/search.lua  # load and draw an extension,
 ```
 
 - The first build compiles gpui and takes minutes.
+- Do not share a target directory between worktrees: cargo can take another worktree's build for its
+  own and pass without testing your changes. Check that a new test's name is in the output.
 - `live` and `live_drawing` in `src/claude.rs` are ignored by default: they run a real Claude, which
   costs money, and `live_drawing` lets it run commands. Do not run them unasked.
 - Running the app claims cmd-space and uses `~/.config/genie` and `~/.local/state/genie`. To try
